@@ -27,6 +27,8 @@ class RepositoryContractTests(unittest.TestCase):
             ".pytest_cache/v/cache/nodeids",
             ".coverage",
             ".DS_Store",
+            "docs/specs/probe/status.md",
+            "docs/superpowers/plans/probe.md",
         }
         for path in expected:
             with self.subTest(path=path):
