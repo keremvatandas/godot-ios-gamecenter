@@ -49,13 +49,18 @@ jobs:
         run: |
           godot_45="$(tools/download_godot_macos.sh 4.5.2-stable "$GODOT_ROOT/4.5.2")"
           godot_47="$(tools/download_godot_macos.sh 4.7.2-stable "$GODOT_ROOT/4.7.2")"
-          printf 'godot_45=%s\n' "$godot_45" >> "$GITHUB_OUTPUT"
-          printf 'godot_47=%s\n' "$godot_47" >> "$GITHUB_OUTPUT"
+          godot_48="$(tools/download_godot_macos.sh 4.8-stable "$GODOT_ROOT/4.8")"
+          {
+            printf 'godot_45=%s\n' "$godot_45"
+            printf 'godot_47=%s\n' "$godot_47"
+            printf 'godot_48=%s\n' "$godot_48"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Run Godot compatibility smoke tests
         run: |
           tools/run_godot_smoke.sh "${{ steps.godot.outputs.godot_45 }}"
           tools/run_godot_smoke.sh "${{ steps.godot.outputs.godot_47 }}"
+          tools/run_godot_smoke.sh "${{ steps.godot.outputs.godot_48 }}"
 
       - name: Restore Godot iOS export template
         uses: actions/cache@v6

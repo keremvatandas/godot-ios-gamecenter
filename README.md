@@ -1,6 +1,6 @@
 # GameCenterKit for Godot
 
-A focused, signal-driven Game Center bridge for Godot 4.5-4.7 on iOS 14+.
+A focused, signal-driven Game Center bridge for Godot 4.5-4.8 on iOS 14+.
 Prebuilt device and simulator binaries install as a regular `addons/gamecenter`
 plug-in, with macOS 11+ editor binaries for development.
 
@@ -16,7 +16,8 @@ as signals on Godot's main loop.
 ## Features
 
 - Prebuilt arm64 device and arm64/x86_64 simulator XCFramework.
-- Authentication, display name, score submission, and achievement reporting.
+- Authentication, player display name and scoped identifiers, score submission, and
+  achievement reporting.
 - Native leaderboard and achievement panels on iOS/iPadOS.
 - Game Center access point visibility on supported Apple platforms.
 - Scene-aware iOS presentation and safe shutdown of pending callbacks.
@@ -27,14 +28,16 @@ as signals on Godot's main loop.
 
 | Component | Supported versions |
 | --- | --- |
-| Godot | Official single-precision builds, 4.5 through 4.7 |
+| Godot | Official single-precision builds, 4.5 through 4.8 |
 | iOS / iPadOS | 14.0 or newer; arm64 device and arm64/x86_64 simulator |
 | macOS | 11.0 or newer; universal editor/development binaries |
 | Build host | macOS with Xcode and SCons |
 
 The release binary is built against `godot-cpp` `godot-4.5-stable` and declares
-`compatibility_minimum = "4.5"`. Custom double-precision Godot builds are not part of
-the Core 1.0 compatibility contract.
+`compatibility_minimum = "4.5"`. Add-on binaries keep minimum deployment targets of
+iOS 14.0 and macOS 11.0; newer Godot releases (such as Godot 4.8) may require newer
+minimum OS versions for the engine itself. Custom double-precision Godot builds are not
+part of the Core 1.0 compatibility contract.
 
 ## Install
 
@@ -75,6 +78,9 @@ waiting for Apple services.
 | `authenticate()` | Starts local-player authentication; emits `authenticated`. |
 | `is_authenticated() -> bool` | Returns the current local-player authentication state. |
 | `player_display_name() -> String` | Returns the authenticated player's display name, otherwise an empty string. |
+| `game_player_id() -> String` | Returns the local player's game-scoped identifier, or an empty string when unauthenticated. |
+| `team_player_id() -> String` | Returns the local player's identifier scoped to the developer team, or an empty string when unauthenticated. |
+| `scoped_ids_are_persistent() -> bool` | Returns `true` when the identifiers persist across game sessions. Returns `false` when they are scoped to the current session or the player is unauthenticated. |
 | `submit_score(leaderboard_id: String, score: int)` | Submits an integer score; emits `score_submitted`. |
 | `show_leaderboard(leaderboard_id: String)` | Presents the requested leaderboard on iOS; otherwise emits `panel_failed`. |
 | `report_achievement(achievement_id: String, percent: float)` | Reports finite progress from 0 through 100; emits `achievement_reported`. |
@@ -120,8 +126,8 @@ tools/package_addon.sh
 Xcode, command-line developer tools, SCons, Bash, Python 3, and `ripgrep` are required.
 Native artifacts land in `example/addons/gamecenter/bin/`; the Store-ready archive is
 `dist/gamecenter-addon.zip`. `tools/validate_release.py` checks package paths, versions,
-entry symbols, architectures, and deployment targets. CI additionally opens the add-on
-with Godot 4.5.2 and 4.7.2 and generates debug/release iOS projects.
+entry symbols, architectures, and deployment targets. CI runs add-on smoke tests
+with Godot 4.5.2, 4.7.2, and 4.8. It also generates debug and release iOS projects.
 
 ## Troubleshooting
 

@@ -12,6 +12,32 @@ func _initialize() -> void:
 		return
 
 	var game_center := Engine.get_singleton("GameCenterKit")
+	for method in [&"player_display_name", &"game_player_id", &"team_player_id", &"scoped_ids_are_persistent"]:
+		if not game_center.has_method(method):
+			failures.append("GameCenterKit method is unavailable: %s" % method)
+	if not failures.is_empty():
+		_finish(failures)
+		return
+
+	if not game_center.is_authenticated():
+		if game_center.player_display_name() != "":
+			failures.append("unauthenticated display name must be empty")
+		if game_center.game_player_id() != "":
+			failures.append("unauthenticated game player ID must be empty")
+		if game_center.team_player_id() != "":
+			failures.append("unauthenticated team player ID must be empty")
+		if game_center.scoped_ids_are_persistent() != false:
+			failures.append("unauthenticated scoped IDs must report false for persistence")
+	else:
+		if typeof(game_center.player_display_name()) != TYPE_STRING:
+			failures.append("display name must return String")
+		if typeof(game_center.game_player_id()) != TYPE_STRING:
+			failures.append("game player ID must return String")
+		if typeof(game_center.team_player_id()) != TYPE_STRING:
+			failures.append("team player ID must return String")
+		if typeof(game_center.scoped_ids_are_persistent()) != TYPE_BOOL:
+			failures.append("scoped_ids_are_persistent must return bool")
+
 	game_center.score_submitted.connect(func(ok: bool, board: String, _error: String) -> void:
 		if ok or not board.strip_edges().is_empty():
 			failures.append("empty leaderboard identifier was not rejected")

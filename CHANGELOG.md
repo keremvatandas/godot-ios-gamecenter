@@ -2,6 +2,21 @@
 
 All notable changes to GameCenterKit are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Expose the local player's scoped Game Center identifiers through
+  `game_player_id()` and `team_player_id()`, with `scoped_ids_are_persistent()`
+  reporting whether they persist across sessions.
+- Support Godot 4.8 and add Godot 4.8-stable to CI smoke coverage.
+
+### Fixed
+
+- Use nil-safe UTF-8 string conversion (`String::utf8`) for `player_display_name()`,
+  scoped player identifiers, and GameKit error messages so non-ASCII localized strings
+  are decoded accurately.
+
 ## [1.0.1] - 2026-09-11
 
 ### Fixed

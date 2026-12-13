@@ -17,7 +17,11 @@ func _ready() -> void:
 		return
 	_gc = Engine.get_singleton("GameCenterKit")
 	_gc.authenticated.connect(func(ok: bool, error: String) -> void:
-		_say("authenticated ok=%s err=%s name=%s" % [ok, error, _gc.player_display_name()]))
+		_say("authenticated ok=%s err=%s name=%s has_game_id=%s has_team_id=%s scoped_ids_are_persistent=%s" % [
+			ok, error, _gc.player_display_name(),
+			not _gc.game_player_id().is_empty(), not _gc.team_player_id().is_empty(),
+			_gc.scoped_ids_are_persistent(),
+		]))
 	_gc.score_submitted.connect(func(ok: bool, board: String, error: String) -> void:
 		_say("score_submitted ok=%s board=%s err=%s" % [ok, board, error]))
 	_gc.achievement_reported.connect(func(ok: bool, id: String, error: String) -> void:

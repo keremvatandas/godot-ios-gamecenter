@@ -8,12 +8,14 @@ Center panels, and the Game Center access point through one `Engine` singleton.
 
 | Component | Supported versions |
 | --- | --- |
-| Godot | Official single-precision builds, 4.5 through 4.7 |
+| Godot | Official single-precision builds, 4.5 through 4.8 |
 | iOS / iPadOS | 14.0 or newer; device and simulator binaries included |
 | macOS | 11.0 or newer; editor and automated smoke-test binaries included |
 
 Native leaderboard and achievement panels are available on iOS/iPadOS. On macOS,
 panel methods emit `panel_failed` so editor-side code remains deterministic.
+Add-on binaries target iOS 14.0+ and macOS 11.0+; newer Godot versions (such as
+Godot 4.8) may require higher minimum OS versions for the engine itself.
 
 ## Install
 
@@ -47,6 +49,9 @@ loop; no method blocks while waiting for Apple services.
 | `authenticate()` | Starts local-player authentication; emits `authenticated`. |
 | `is_authenticated() -> bool` | Returns the current local-player authentication state. |
 | `player_display_name() -> String` | Returns the authenticated player's display name or an empty string. |
+| `game_player_id() -> String` | Returns the local player's game-scoped identifier, or an empty string when unauthenticated. |
+| `team_player_id() -> String` | Returns the local player's identifier scoped to the developer team, or an empty string when unauthenticated. |
+| `scoped_ids_are_persistent() -> bool` | Returns `true` when the identifiers persist across game sessions. Returns `false` when they are scoped to the current session or the player is unauthenticated. |
 | `submit_score(leaderboard_id, score)` | Submits an integer score; emits `score_submitted`. |
 | `show_leaderboard(leaderboard_id)` | Presents the requested iOS leaderboard panel. |
 | `report_achievement(achievement_id, percent)` | Reports finite progress from 0 through 100; emits `achievement_reported`. |

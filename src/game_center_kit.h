@@ -27,6 +27,9 @@ public:
 	void authenticate();
 	bool is_authenticated() const;
 	String player_display_name() const;
+	String game_player_id() const;
+	String team_player_id() const;
+	bool scoped_ids_are_persistent() const;
 	void submit_score(const String &leaderboard_id, int64_t score);
 	void show_leaderboard(const String &leaderboard_id);
 	void report_achievement(const String &achievement_id, double percent);

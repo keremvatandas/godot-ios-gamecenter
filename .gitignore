@@ -26,3 +26,6 @@ __pycache__/
 
 # macOS metadata
 .DS_Store
+
+# Local working specs, plans, and investigation notes
+docs/

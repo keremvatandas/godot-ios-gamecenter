@@ -9,6 +9,22 @@
 
 using namespace godot;
 
+static NSString *gck_to_ns(const String &s) {
+	return [NSString stringWithUTF8String:s.utf8().get_data()];
+}
+
+static String gck_from_ns(NSString *value) {
+	if (value == nil) {
+		return String();
+	}
+	const char *utf8 = [value UTF8String];
+	return utf8 == nullptr ? String() : String::utf8(utf8);
+}
+
+static String gck_error_text(NSError *error) {
+	return gck_from_ns(error.localizedDescription);
+}
+
 #if TARGET_OS_IOS
 static char gck_panel_delegate_key;
 
@@ -106,8 +122,8 @@ static UIViewController *gck_presenting_controller() {
 	return window == nil ? nil : gck_top_controller(window.rootViewController);
 }
 
-static void gck_emit_panel_failed(GameCenterKit *owner, const char *panel, const char *error) {
-	owner->call_deferred("emit_signal", "panel_failed", String(panel), String(error));
+static void gck_emit_panel_failed(GameCenterKit *owner, const char *panel, const String &error) {
+	owner->call_deferred("emit_signal", "panel_failed", String(panel), error);
 }
 
 static void gck_present_panel(
@@ -169,7 +185,7 @@ static void gck_load_and_present_panel(
 					return;
 				}
 				if (error != nil) {
-					gck_emit_panel_failed(owner, [panel UTF8String], [error.localizedDescription UTF8String]);
+					gck_emit_panel_failed(owner, [panel UTF8String], gck_error_text(error));
 					return;
 				}
 				if (!available) {
@@ -187,21 +203,13 @@ static void gck_load_and_present_panel(
 }
 #endif
 
-static NSString *gck_to_ns(const String &s) {
-	return [NSString stringWithUTF8String:s.utf8().get_data()];
-}
-
-static String gck_error_text(NSError *error) {
-	if (error == nil) {
-		return String();
-	}
-	return String([error.localizedDescription UTF8String]);
-}
-
 void GameCenterKit::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("authenticate"), &GameCenterKit::authenticate);
 	ClassDB::bind_method(D_METHOD("is_authenticated"), &GameCenterKit::is_authenticated);
 	ClassDB::bind_method(D_METHOD("player_display_name"), &GameCenterKit::player_display_name);
+	ClassDB::bind_method(D_METHOD("game_player_id"), &GameCenterKit::game_player_id);
+	ClassDB::bind_method(D_METHOD("team_player_id"), &GameCenterKit::team_player_id);
+	ClassDB::bind_method(D_METHOD("scoped_ids_are_persistent"), &GameCenterKit::scoped_ids_are_persistent);
 	ClassDB::bind_method(D_METHOD("submit_score", "leaderboard_id", "score"), &GameCenterKit::submit_score);
 	ClassDB::bind_method(D_METHOD("show_leaderboard", "leaderboard_id"), &GameCenterKit::show_leaderboard);
 	ClassDB::bind_method(D_METHOD("report_achievement", "achievement_id", "percent"), &GameCenterKit::report_achievement);
@@ -267,7 +275,28 @@ String GameCenterKit::player_display_name() const {
 	if (!is_authenticated()) {
 		return String();
 	}
-	return String([[GKLocalPlayer localPlayer].displayName UTF8String]);
+	return gck_from_ns([GKLocalPlayer localPlayer].displayName);
+}
+
+String GameCenterKit::game_player_id() const {
+	if (!is_authenticated()) {
+		return String();
+	}
+	return gck_from_ns([GKLocalPlayer localPlayer].gamePlayerID);
+}
+
+String GameCenterKit::team_player_id() const {
+	if (!is_authenticated()) {
+		return String();
+	}
+	return gck_from_ns([GKLocalPlayer localPlayer].teamPlayerID);
+}
+
+bool GameCenterKit::scoped_ids_are_persistent() const {
+	if (!is_authenticated()) {
+		return false;
+	}
+	return [[GKLocalPlayer localPlayer] scopedIDsArePersistent];
 }
 
 void GameCenterKit::submit_score(const String &leaderboard_id, int64_t score) {
