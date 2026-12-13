@@ -8,7 +8,15 @@ fi
 
 tag="$1"
 destination="$2"
-asset="Godot_v${tag}_macos.universal.zip"
+arch="$(uname -m)"
+case "$tag" in
+	4.[0-7].*|4.[0-7]-*)
+		asset="Godot_v${tag}_macos.universal.zip"
+		;;
+	*)
+		asset="Godot_v${tag}_macos.${arch}.zip"
+		;;
+esac
 archive="$destination/$asset"
 url="https://github.com/godotengine/godot-builds/releases/download/${tag}/${asset}"
 

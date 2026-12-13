@@ -56,6 +56,27 @@ class RepositoryContractTests(unittest.TestCase):
             workflow,
         )
 
+    def test_ci_runs_godot_48_smoke(self) -> None:
+        workflow = (ROOT / ".github/workflows/build.yml").read_text()
+        self.assertIn(
+            'godot_48="$(tools/download_godot_macos.sh 4.8-stable "$GODOT_ROOT/4.8")"',
+            workflow,
+        )
+        self.assertIn(
+            "printf 'godot_48=%s\\n' \"$godot_48\"",
+            workflow,
+        )
+        self.assertIn(
+            'tools/run_godot_smoke.sh "${{ steps.godot.outputs.godot_48 }}"',
+            workflow,
+        )
+
+    def test_download_script_uses_arch_specific_macos_archive_for_godot_48(self) -> None:
+        script = (ROOT / "tools/download_godot_macos.sh").read_text()
+        self.assertIn("4.[0-7].*|4.[0-7]-*", script)
+        self.assertIn('asset="Godot_v${tag}_macos.universal.zip"', script)
+        self.assertIn('asset="Godot_v${tag}_macos.${arch}.zip"', script)
+
     def test_ios_export_smoke_preserves_xcodebuild_diagnostics(self) -> None:
         script = (ROOT / "tools/run_ios_export_smoke.sh").read_text()
         self.assertNotIn("\n\t-quiet\n", script)
